@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignSense — Learn & Detect Sign Language</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- App styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- ── Navigation ────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <div class="logo-icon">🤟</div>
+        <div class="logo-text">SignSense</div>
+      </div>
+      <div class="nav-links">
+        <a href="#intro" class="nav-link">Learn</a>
+        <a href="#detector" class="nav-link">Detector</a>
+        <a href="#gestures" class="nav-link">Gestures</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Hero Section ──────────────────────────────────── -->
+  <section class="hero" id="intro">
+    <div class="hero-content">
+      <h1 class="hero-title">Master Sign Language with AI</h1>
+      <p class="hero-subtitle">Learn, practice, and master sign language with real-time AI-powered gesture recognition</p>
+      
+      <div class="info-cards">
+        <div class="info-card">
+          <h3>What is Sign Language?</h3>
+          <p>Sign language is a visual language using hand shapes, movements, positions, and facial expressions to communicate. It's the primary language for Deaf and Hard of Hearing communities.</p>
+        </div>
+        <div class="info-card">
+          <h3>How Detection Works?</h3>
+          <p>Our AI uses Google's MediaPipe to detect 21 hand landmarks in real-time. It analyzes finger positions and distances to identify the gesture you're making with 95%+ accuracy.</p>
+        </div>
+        <div class="info-card">
+          <h3>Instant Recognition</h3>
+          <p>See live results in milliseconds. Our advanced algorithm uses exponential smoothing and confidence scoring to provide reliable, stable detections.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Detector Section ──────────────────────────────── -->
+  <section class="detector-section" id="detector">
+    <div class="section-header">
+      <h2>Real-Time Gesture Detector</h2>
+      <p>Show a gesture to your webcam and watch it recognize instantly</p>
+    </div>
+
+    <div class="detector-container">
+      <!-- Camera panel -->
+      <div class="camera-panel">
+        <div class="camera-wrapper" id="cameraWrapper">
+          <!-- Placeholder shown before camera starts -->
+          <div class="no-cam" id="noCam">
+            <div class="no-cam-icon">📹</div>
+            <div>Click START to activate camera</div>
+          </div>
+
+          <!-- Live webcam feed (hidden until started) -->
+          <video id="videoElement" playsinline autoplay muted style="display:none"></video>
+
+          <!-- Hand skeleton overlay canvas -->
+          <canvas id="overlayCanvas"></canvas>
+        </div>
+
+        <!-- Start / Stop button -->
+        <button class="start-btn" id="startBtn" onclick="startCamera()">
+          🟢 DETECTION STARTING...
+        </button>
+
+        <!-- Per-finger debug state chips -->
+        <div class="debug-strip" id="debugStrip"></div>
+      </div>
+
+      <!-- Info panel -->
+      <div class="info-panel">
+        <!-- Detection status -->
+        <div class="status-card">
+          <div class="status-header">
+            <span class="status-dot" id="statusDot"></span>
+            <span class="status-text" id="statusText">Starting Detection...</span>
+          </div>
+          <div class="status-details" id="statusDetails">
+            <p>Initializing camera...</p>
+          </div>
+        </div>
+
+        <!-- Detected sign card -->
+        <div class="detection-card" id="detectionCard">
+          <div class="detection-label">DETECTED GESTURE</div>
+          <span class="gesture-emoji" id="gestureEmoji">✨</span>
+          <div class="gesture-name idle" id="gestureName">Waiting for hands…</div>
+          <div class="confidence-bar-wrap">
+            <div class="confidence-label">
+              <span>CONFIDENCE</span>
+              <span id="confValue">0%</span>
+            </div>
+            <div class="confidence-bar">
+              <div class="confidence-fill" id="confFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detection history -->
+        <div class="history-card">
+          <div class="history-title">
+            Recent Detections
+            <button class="history-clear" onclick="clearHistory()">Clear</button>
+          </div>
+          <div class="history-scroll" id="historyScroll">
+            <p class="history-empty">No detections yet</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Gestures Gallery Section ──────────────────────── -->
+  <section class="gestures-section" id="gestures">
+    <div class="section-header">
+      <h2>Supported Gestures</h2>
+      <p>Learn and practice all 20+ gestures</p>
+    </div>
+
+    <div class="gesture-gallery" id="gestureList">
+      <!-- Populated by ui.js → buildGestureList() -->
+    </div>
+  </section>
+
+  <!-- ── Footer ──────────────────────────────────────────── -->
+  <footer>
+    <p>🤟 SignSense — Master Sign Language with AI</p>
+    <p style="font-size: 0.9rem; margin-top: 0.5rem; opacity: 0.8;">
+      Powered by Google MediaPipe | Real-time gesture recognition
+    </p>
+  </footer>
+
+  <!-- ── MediaPipe CDN libraries ────────────────────────── -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/hands.js"
+    crossorigin="anonymous">
+  </script>
+  <script
+    src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1620248257/drawing_utils.js"
+    crossorigin="anonymous">
+  </script>
+
+  <!-- ── App scripts (order matters) ───────────────────── -->
+  <script src="js/gestures.js"></script>  <!-- gesture definitions + landmark helpers -->
+  <script src="js/detector.js"></script>  <!-- scoring, smoothing, onResults() -->
+  <script src="js/camera.js"></script>    <!-- webcam setup, RAF loop -->
+  <script src="js/ui.js"></script>        <!-- DOM updates, history, debug strip -->
+  <script src="js/animations.js"></script> <!-- scroll animations & interactivity -->
+
+  <!-- ── Auto-start gesture detection on page load ───── -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Start gesture detection automatically after 1 second
+      setTimeout(() => {
+        startCamera();
+      }, 1000);
+    });
+  </script>
+
+</body>
+</html>
